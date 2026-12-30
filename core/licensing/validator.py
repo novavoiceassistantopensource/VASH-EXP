@@ -49,7 +49,7 @@ FIREBASE_DB_URL = (
 ).rstrip('/')
 ACCESS_KEYS_NODE = os.environ.get('FIREBASE_ACCESS_KEYS_NODE', 'access_keys').strip('/')
 APP_BLOCKED_NODE = os.environ.get('FIREBASE_APP_BLOCKED_NODE', 'appisblocked').strip('/')
-ADMIN_EMAIL = 'abcdefghijklmnop@gmail.com'
+ADMIN_EMAIL = 'novavoiceassistantopensource@gmail.com'
 REQUEST_TIMEOUT = 8.0
 
 _VALIDATION_CACHE: Dict[Tuple[str, str], Tuple[float, ValidationResult]] = {}
