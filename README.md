@@ -28,3 +28,9 @@ A Python-based suite of AI assistants (**Nova**, **MJ**, and **Eleven**) from [n
      ```bash
      python run.py
      ```
+
+6. **Enter the Access Key**
+   - When the app asks for an access key, type the name of the assistant you want to use:
+     - To use **MJ**, type: `mj`
+     - To use **Eleven**, type: `eleven`
+     - To use **Nova**, type: `nova`
