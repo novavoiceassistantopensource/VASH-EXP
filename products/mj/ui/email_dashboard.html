@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GMail Client</title>
+    <style>
+        :root {
+            --bg: #ecf0f3;
+            --surface: #ecf0f3;
+            --primary: #ea4335;
+            --primary-glow: rgba(234, 67, 53, 0.15);
+            --border: #d1d9e6;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --r: 16px;
+            --r2: 8px;
+            --neu-flat: 6px 6px 12px #d1d9e6, -6px -6px 12px #ffffff;
+            --neu-inset: inset 4px 4px 8px #d1d9e6, inset -4px -4px 8px #ffffff;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* Top Navigation Header */
+        header {
+            background-color: var(--surface);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            z-index: 10;
+        }
+        .header-logo {
+            font-family: sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-bar {
+            background-color: var(--surface);
+            border: none;
+            border-radius: var(--r2);
+            padding: 8px 16px;
+            width: 380px;
+            color: var(--text-primary);
+            box-sizing: border-box;
+            outline: none;
+            box-shadow: var(--neu-inset);
+            font-size: 13.5px;
+            transition: all 0.3s;
+        }
+        .refresh-btn {
+            background: var(--surface);
+            border: none;
+            color: var(--primary);
+            padding: 8px 18px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--neu-flat);
+            transition: all 0.3s;
+        }
+        .refresh-btn:hover {
+            box-shadow: var(--neu-inset);
+            color: #d93025;
+        }
+        
+        /* Main Container layout */
+        .app-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+        
+        /* Left sidebar */
+        .sidebar {
+            width: 240px;
+            background-color: var(--surface);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+        .compose-btn {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 4px 4px 10px rgba(255, 75, 43, 0.3);
+            transition: all 0.3s;
+        }
+        .compose-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 6px 6px 15px rgba(255, 75, 43, 0.45);
+        }
+        .sidebar-item {
+            padding: 12px 16px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            box-shadow: var(--neu-inset);
+            color: var(--primary);
+            background-color: transparent;
+        }
+        
+        /* Middle Pane (List View) */
+        .inbox-pane {
+            width: 400px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: var(--bg);
+        }
+        .inbox-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 0;
+        }
+        .mail-card {
+            margin: 12px 16px;
+            padding: 16px;
+            background-color: var(--surface);
+            border-radius: var(--r);
+            box-shadow: var(--neu-flat);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border-left: 4px solid transparent;
+        }
+        .mail-card:hover {
+            transform: translateY(-2px);
+        }
+        .mail-card.selected {
+            box-shadow: var(--neu-inset);
+            border-left: 4px solid var(--primary);
+            transform: none;
+        }
+        .mail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .mail-sender {
+            font-weight: 700;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 240px;
+        }
+        .mail-date {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .mail-subject {
+            font-size: 12.5px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .mail-snippet {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Right Pane (Detail View) */
+        .detail-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background-color: var(--bg);
+        }
+        .detail-header {
+            padding: 24px;
+            background-color: var(--surface);
+            border-radius: var(--r);
+            margin: 20px 20px 10px 20px;
+            box-shadow: var(--neu-flat);
+        }
+        .detail-subject {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .detail-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .detail-sender {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        .detail-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .detail-body-container {
+            flex: 1;
+            padding: 24px;
+            background-color: var(--surface);
+            border-radius: var(--r);
+            margin: 10px 20px 20px 20px;
+            box-shadow: var(--neu-flat);
+            overflow-y: auto;
+        }
+        .detail-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: transparent;
+        }
+        
+        /* Empty States */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+        
+        /* Compose Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(236, 240, 243, 0.75);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background-color: var(--surface);
+            border-radius: var(--r);
+            width: 520px;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--neu-flat);
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 16px;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .form-input, .form-textarea {
+            background-color: var(--surface);
+            border: none;
+            border-radius: var(--r2);
+            padding: 10px 14px;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 14px;
+            box-shadow: var(--neu-inset);
+        }
+        .form-textarea {
+            height: 180px;
+            resize: none;
+        }
+        .modal-footer {
+            padding: 18px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .btn-cancel {
+            background: var(--surface);
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: var(--neu-flat);
+            transition: all 0.2s;
+        }
+        .btn-cancel:hover {
+            box-shadow: var(--neu-inset);
+        }
+        .btn-send {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 10px 24px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            box-shadow: 4px 4px 10px rgba(255, 75, 43, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-send:hover {
+            box-shadow: 6px 6px 15px rgba(255, 75, 43, 0.45);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-logo">📧 GMAIL WORKSPACE</div>
+        <input type="text" class="search-bar" id="search-inp" placeholder="Search emails..." oninput="filterEmails()">
+        <button class="refresh-btn" onclick="fetchEmails()">↻ Refresh</button>
+    </header>
+    
+    <div class="app-container">
+        <div class="sidebar">
+            <button class="compose-btn" onclick="openCompose()">+ Compose</button>
+            <div class="sidebar-item active" id="tab-inbox" onclick="switchFolder('inbox')">📥 Inbox</div>
+            <div class="sidebar-item" id="tab-sent" onclick="switchFolder('sent')">📤 Sent</div>
+        </div>
+        
+        <div class="inbox-pane">
+            <div class="inbox-list" id="email-list-container">
+                <div class="empty-state">
+                    <div class="empty-icon">⏳</div>
+                    <div>Loading inbox...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detail-pane" id="email-detail-pane">
+            <div class="empty-state">
+                <div class="empty-icon">✉</div>
+                <div>Select an email to read.</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="compose-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">New Message</div>
+                <button class="modal-close" onclick="closeCompose()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>To</label>
+                    <input type="text" class="form-input" id="msg-to" placeholder="email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" class="form-input" id="msg-subject" placeholder="Subject">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea class="form-textarea" id="msg-body" placeholder="Write something..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeCompose()">Cancel</button>
+                <button class="btn-send" id="send-email-btn" onclick="sendEmail()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allEmails = [];
+        window.addEventListener('message', function(e) {
+            if (!e.data) return;
+            if (e.data.event === 'emailsList') {
+                allEmails = e.data.data || [];
+                renderEmailList(allEmails);
+            } else if (e.data.event === 'emailDetail') {
+                renderEmailDetail(e.data.data);
+            } else if (e.data.event === 'emailSendResult') {
+                let res = e.data.data;
+                document.getElementById('send-email-btn').innerText = "Send";
+                document.getElementById('send-email-btn').disabled = false;
+                if (res.status === 'ok') { alert(res.message); closeCompose(); }
+                else { alert("Error: " + res.message); }
+            }
+        });
+        
+        let currentFolder = 'inbox';
+        function switchFolder(folder) {
+            if (folder === currentFolder) return;
+            currentFolder = folder;
+            
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            if (folder === 'inbox') {
+                document.getElementById('tab-inbox').classList.add('active');
+            } else if (folder === 'sent') {
+                document.getElementById('tab-sent').classList.add('active');
+            }
+            
+            document.getElementById('email-list-container').innerHTML = 
+                '<div class="empty-state">' +
+                    '<div class="empty-icon">⏳</div>' +
+                    '<div>Loading ' + folder + ' emails...</div>' +
+                '</div>';
+            
+            window.parent.postMessage({ action: 'fetchEmails', count: 15, folder: folder }, '*');
+        }
+
+        function fetchEmails() {
+            document.getElementById('email-list-container').innerHTML = 
+                '<div class="empty-state">' +
+                    '<div class="empty-icon">⏳</div>' +
+                    '<div>Fetching latest emails...</div>' +
+                '</div>';
+            window.parent.postMessage({ action: 'fetchEmails', count: 15, folder: currentFolder }, '*');
+        }
+        
+        function filterEmails() {
+            let q = document.getElementById('search-inp').value.toLowerCase().trim();
+            if (!q) { renderEmailList(allEmails); return; }
+            let filtered = allEmails.filter(e => 
+                e.sender.toLowerCase().includes(q) || 
+                e.subject.toLowerCase().includes(q) ||
+                (e.snippet && e.snippet.toLowerCase().includes(q))
+            );
+            renderEmailList(filtered);
+        }
+        
+        function renderEmailList(emails) {
+            let container = document.getElementById('email-list-container');
+            if (!emails || emails.length === 0) {
+                container.innerHTML = 
+                    '<div class="empty-state">' +
+                        '<div class="empty-icon">✉</div>' +
+                        '<div>No emails found.</div>' +
+                    '</div>';
+                return;
+            }
+            let html = '';
+            emails.forEach(e => {
+                let senderClean = e.sender.split('<')[0].trim().replace(/"/g, '');
+                let formattedDate = e.date.split(' ').slice(1,4).join(' ');
+                html += 
+                    '<div class="mail-card" id="card-' + e.uid + '" onclick="selectEmail(`' + e.uid + '`)">' +
+                        '<div class="mail-header">' +
+                            '<div class="mail-sender">' + senderClean + '</div>' +
+                            '<div class="mail-date">' + formattedDate + '</div>' +
+                        '</div>' +
+                        '<div class="mail-subject">' + e.subject + '</div>' +
+                        '<div class="mail-snippet">' + (e.snippet || 'Click to view body...') + '</div>' +
+                    '</div>';
+            });
+            container.innerHTML = html;
+        }
+        
+        function selectEmail(uid) {
+            document.querySelectorAll('.mail-card').forEach(c => c.classList.remove('selected'));
+            let activeCard = document.getElementById('card-' + uid);
+            if (activeCard) activeCard.classList.add('selected');
+            
+            document.getElementById('email-detail-pane').innerHTML = 
+                '<div class="empty-state">' +
+                    '<div class="empty-icon">⏳</div>' +
+                    '<div>Loading email body...</div>' +
+                '</div>';
+            window.parent.postMessage({ action: 'readEmail', uid: uid }, '*');
+        }
+        
+        function renderEmailDetail(data) {
+            if (!data) return;
+            let pane = document.getElementById('email-detail-pane');
+            let senderHtml = data.sender.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            pane.innerHTML = 
+                '<div class="detail-header">' +
+                    '<div class="detail-subject">' + data.subject + '</div>' +
+                    '<div class="detail-meta">' +
+                        '<div class="detail-sender">From: <span style="color:var(--primary);">' + senderHtml + '</span></div>' +
+                        '<div class="detail-date">' + data.date + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="detail-body-container">' +
+                    '<iframe class="detail-iframe" id="detail-body-iframe"></iframe>' +
+                '</div>';
+            
+            let iframe = document.getElementById('detail-body-iframe');
+            if (iframe) {
+                let doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(
+                    '<html>' +
+                    '<head>' +
+                        '<style>' +
+                            'body { ' +
+                                'background-color: transparent !important; ' +
+                                'color: #2d3748 !important; ' +
+                                'font-family: sans-serif; ' +
+                                'line-height: 1.6;' +
+                            '}' +
+                            'a { color: #ea4335; }' +
+                        '</style>' +
+                    '</head>' +
+                    '<body>' + (data.body || '') + '</body>' +
+                    '</html>'
+                );
+                doc.close();
+            }
+        }
+        
+        function openCompose() { document.getElementById('compose-modal').style.display = 'flex'; }
+        function closeCompose() { document.getElementById('compose-modal').style.display = 'none'; }
+        
+        function sendEmail() {
+            let to = document.getElementById('msg-to').value.trim();
+            let subject = document.getElementById('msg-subject').value.trim();
+            let body = document.getElementById('msg-body').value.trim();
+            if (!to || !subject || !body) { alert("Please fill all required fields."); return; }
+            document.getElementById('send-email-btn').innerText = "Sending...";
+            document.getElementById('send-email-btn').disabled = true;
+            window.parent.postMessage({ action: 'sendEmailDirect', to: to, subject: subject, body: body }, '*');
+        }
+        
+        const _PREFETCHED = [{"uid": "23649", "subject": "Vrinda just messaged you", "sender": "Vrinda Soni via LinkedIn <messaging-digest-noreply@linkedin.com>", "date": "Mon, 21 Sep 2026 09:17:14 +0000 (UTC)", "snippet": "You have 1 new message\r \r .....................................\r \r Vrinda Soni (AI/ML Engineer | Building Agentic AI, LLM-Based Systems &\u2026)\r (https://"}, {"uid": "23648", "subject": "Approaching your limits: Upgrade now to avoid service disruption", "sender": "Vercel <notifications@vercel.com>", "date": "Mon, 21 Sep 2026 09:12:20 +0000", "snippet": "Vercel\r \r Your site is growing!\r \r Your free\r team\r ankitsingh14175-gmailcoms-projects has used 75% of the included\r free tier usage for Edge Requests"}, {"uid": "23647", "subject": "Every Check You Need. One Verification Suite.", "sender": "Easebuzz <marketing@easebuzz.info>", "date": "Mon, 21 Sep 2026 00:16:56 -0600", "snippet": "To view this email as a web page, go to the link below, or copy and paste it into your browser's address window.\r https://click.easebuzz.info/?qs=ABB7"}, {"uid": "23646", "subject": "Performance Marketing Specialist at Rapid Solutions. 1 ai developer job in Ahmedabad, Gujarat", "sender": "\"Indeed\" <donotreply@jobalert.indeed.com>", "date": "Mon, 21 Sep 2026 08:19:49 +0000", "snippet": "Indeed Job Alert 1 new ai developer vacancy in Ahmedabad, Gujarat  Jobs 1-1 of 1 new job See matching results on Indeed: https://in.indeed.com/jobs?q="}, {"uid": "23645", "subject": "Salary: \u20b923,000 \u2013 \u20b955,000 per month | Your Application will be processed", "sender": "\"Remote Job\" <sanjoli.raj@freshersindia.in>", "date": "Mon, 21 Sep 2026 00:59:09 -0700 (PDT)", "snippet": "Data Entry & Back Office Associate \\|\u00a0Work Type: Remote (Work From Home)\r \r Salary: \u20b920,000 -\u00a0\u20b950,000 per month\r \r Qualification: 10th / 12th Pass / A"}, {"uid": "23644", "subject": "You have an invitation", "sender": "Suraj Neupane <invitations@linkedin.com>", "date": "Mon, 21 Sep 2026 07:41:36 +0000 (UTC)", "snippet": "Suraj, Strategic Account Manager from INFIMATRIX is waiting for your response\r         \r Hi Ankit, I\u2019d like to join your professional network\r \r Suraj"}, {"uid": "23643", "subject": "Item shared with you: \"AgenticAI Saksham Internship Certificate -\r\n Singh Ankit Vijay.pdf\"", "sender": "\"Team Capabl (via Google Drive)\" <drive-shares-dm-noreply@google.com>", "date": "Mon, 21 Sep 2026 06:44:33 +0000", "snippet": "I've shared an item with you:\r \r AgenticAI Saksham Internship Certificate - Singh Ankit Vijay.pdf\r https://drive.google.com/file/d/1B8ZF91VquVPzRnz1qk"}, {"uid": "23642", "subject": "Your Project Internship Completion Certificate \u2013 Capabl India", "sender": "Capabl India <support@capabl.in>", "date": "Mon, 21 Sep 2026 02:44:31 -0400", "snippet": "Dear Student,\r \r Congratulations on successfully completing your *2-month project based\r internship with Capabl India!*\r \r Your dedication, consistenc"}, {"uid": "23641", "subject": "Top IT/Tech Jobs for You- Apply Now", "sender": "\"hirist.tech\" <info@hirist.tech>", "date": "Mon, 21 Sep 2026 06:23:48 +0000", "snippet": "Please Enable HTML"}, {"uid": "23640", "subject": "Inside Sales & Research Intern at Robral Technologies. 12 more agentic ai internship jobs", "sender": "\"Indeed\" <donotreply@jobalert.indeed.com>", "date": "Mon, 21 Sep 2026 06:00:36 +0000", "snippet": "Indeed Job Alert 13 new agentic ai internship vacancies  Jobs 1-13 of 13 new jobs See matching results on Indeed: https://in.indeed.com/jobs?q=agentic"}, {"uid": "23639", "subject": "2 Days. Google AI Tools. A Skill Worth Exploring.", "sender": "SmartBridge Engage <marketing@thesmartbridge.com>", "date": "Mon, 21 Sep 2026 05:43:09 +0000", "snippet": "<"}, {"uid": "23638", "subject": "You have an invitation", "sender": "Ashish Sonawane <invitations@linkedin.com>", "date": "Mon, 21 Sep 2026 05:41:35 +0000 (UTC)", "snippet": "Ashish, Founder from Stealth AI Startup is waiting for your response\r         \r Hi Ankit, I\u2019d like to join your professional network\r \r Ashish Sonawan"}, {"uid": "23637", "subject": "[Netlify] Action required: provide a valid credit card for Work of\r\n voice", "sender": "Netlify <team@netlify.com>", "date": "Mon, 21 Sep 2026 05:33:07 +0000", "snippet": "<!--\r   WARNING: This file is auto-generated from HEML templates.\r   DO NOT EDIT THIS FILE MANUALLY.\r   To make changes, edit the corresponding .heml"}, {"uid": "23636", "subject": "RE: AI Engineer at Unico Connect Private Limited", "sender": "Umama Sayed <umama+6aab4c86757e66b55aaf0b59@reply.cutshort.io>", "date": "Mon, 21 Sep 2026 04:22:12 +0000", "snippet": "<head data-id"}, {"uid": "23635", "subject": "Reset your password", "sender": "\"Instagram\" <security@mail.instagram.com>", "date": "Sun, 20 Sep 2026 21:04:58 -0700", "snippet": "Facebook<meta http-equiv=\"Content-Type\" content=\"text/html;"}];
+        const _SETUP_ERROR = "";
+        function loadPrefetched() {
+          if (_SETUP_ERROR) {
+            document.getElementById('email-list-container').innerHTML =
+              '<div class="empty-state">'+
+              '<div class="empty-icon">⚠️</div>'+
+              '<div style="color:#ea4335;font-weight:600;text-align:center;padding:0 24px;">' + _SETUP_ERROR + '</div>'+
+              '</div>';
+            return;
+          }
+          if (_PREFETCHED && _PREFETCHED.length > 0) {
+            allEmails = _PREFETCHED;
+            renderEmailList(allEmails);
+          } else {
+            fetchEmails();
+          }
+        }
+        loadPrefetched();
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Glow Filters -->
+    <filter id="vashGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur1" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="vashSoftGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="16" />
+    </filter>
+
+    <!-- Gradients -->
+    <linearGradient id="vashCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#38bdf8" />
+      <stop offset="70%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+
+    <linearGradient id="vashVioletGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#c084fc" />
+      <stop offset="70%" stop-color="#9333ea" />
+      <stop offset="100%" stop-color="#6b21a8" />
+    </linearGradient>
+
+    <linearGradient id="vashWingLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+
+    <linearGradient id="vashWingRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="50%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+
+    <linearGradient id="vashRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.8" />
+    </linearGradient>
+
+    <radialGradient id="vashCoreAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Atmospheric Background Glow -->
+  <circle cx="100" cy="100" r="65" fill="url(#vashCoreAura)" filter="url(#vashSoftGlow)" />
+
+  <!-- Harmonic Resonance Rings -->
+  <circle cx="100" cy="100" r="86" stroke="url(#vashRingGrad)" stroke-width="1.5" stroke-dasharray="4 8" opacity="0.4" />
+  <circle cx="100" cy="100" r="72" stroke="url(#vashRingGrad)" stroke-width="1.8" opacity="0.65" />
+  <circle cx="100" cy="100" r="56" stroke="url(#vashRingGrad)" stroke-width="1.2" stroke-dasharray="12 6" opacity="0.5" />
+
+  <!-- Acoustic Voice Wave Axis (Horizontal) -->
+  <path d="M 18 100 L 46 100 M 154 100 L 182 100" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.75" filter="url(#vashGlow)" />
+  <path d="M 32 94 L 32 106 M 168 94 L 168 106" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+
+  <!-- Main Cybernetic 'V' Emblem -->
+  <g filter="url(#vashGlow)">
+    <!-- Left Wing -->
+    <path d="M 42 46 L 76 46 L 100 138 L 84 138 Z" fill="url(#vashWingLeft)" />
+    <path d="M 42 46 L 62 46 L 90 148 L 78 148 Z" fill="url(#vashCyanGrad)" opacity="0.85" />
+    
+    <!-- Right Wing -->
+    <path d="M 158 46 L 124 46 L 100 138 L 116 138 Z" fill="url(#vashWingRight)" />
+    <path d="M 158 46 L 138 46 L 110 148 L 122 148 Z" fill="url(#vashVioletGrad)" opacity="0.85" />
+
+    <!-- Center V Vertex Wedge (Bottom Apex) -->
+    <path d="M 82 142 L 100 178 L 118 142 L 100 152 Z" fill="#38bdf8" />
+    <path d="M 94 148 L 100 174 L 106 148 Z" fill="#ffffff" opacity="0.9" />
+
+    <!-- Outer Armor Facets & Bevels -->
+    <path d="M 36 42 L 78 42 L 100 130 L 100 140 L 74 48 L 36 48 Z" fill="#ffffff" opacity="0.4" />
+    <path d="M 164 42 L 122 42 L 100 130 L 100 140 L 126 48 L 164 48 Z" fill="#ffffff" opacity="0.4" />
+  </g>
+
+  <!-- Central Quantum Neural Hexa-Core (Floating above V junction) -->
+  <g filter="url(#vashGlow)">
+    <!-- Outer Hexagon -->
+    <polygon points="100,68 124,82 124,110 100,124 76,110 76,82" stroke="#38bdf8" stroke-width="2.2" fill="rgba(10, 16, 36, 0.75)" />
+    
+    <!-- Internal Quantum Lattice Lines -->
+    <line x1="100" y1="68" x2="100" y2="124" stroke="#c084fc" stroke-width="1.4" opacity="0.8" />
+    <line x1="76" y1="82" x2="124" y2="110" stroke="#38bdf8" stroke-width="1.4" opacity="0.8" />
+    <line x1="76" y1="110" x2="124" y2="82" stroke="#38bdf8" stroke-width="1.4" opacity="0.8" />
+
+    <!-- Pure White-Hot Core Spark -->
+    <circle cx="100" cy="96" r="6" fill="#ffffff" />
+    <circle cx="100" cy="96" r="11" fill="#38bdf8" opacity="0.55" />
+  </g>
+
+  <!-- High-Precision Accent Tech Sparks -->
+  <circle cx="100" cy="68" r="2.5" fill="#ffffff" />
+  <circle cx="124" cy="82" r="2" fill="#c084fc" />
+  <circle cx="124" cy="110" r="2" fill="#38bdf8" />
+  <circle cx="100" cy="124" r="2.5" fill="#ffffff" />
+  <circle cx="76" cy="110" r="2" fill="#38bdf8" />
+  <circle cx="76" cy="82" r="2" fill="#c084fc" />
+</svg>

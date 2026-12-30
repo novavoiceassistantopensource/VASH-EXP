@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal Assistant — Initial Setup & Calibration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div id="cinematic-onboarding">
+        <canvas id="cinematic-bg-canvas"></canvas>
+        <div class="cinematic-glow-orb cinematic-glow-1"></div>
+        <div class="cinematic-glow-orb cinematic-glow-2"></div>
+
+        <!-- Master Dynamic Brand Header -->
+        <header class="cinematic-header">
+            <div class="cinematic-brand">
+                <div class="cinematic-brand-logo" id="cinematic-brand-logo">AI</div>
+                <span class="cinematic-brand-title" id="cinematic-brand-title">Assistant</span>
+            </div>
+            <div class="cinematic-progress-wrap" id="cinematic-progress-area">
+                <span class="cinematic-progress-text" id="cinematic-progress-text">CALIBRATION 01 / 07</span>
+                <div class="cinematic-dots" id="cinematic-dots"></div>
+            </div>
+        </header>
+
+        <!-- Master Dynamic Stage -->
+        <main class="cinematic-stage" id="cinematic-stage">
+            <!-- Dynamic Scenes injected by onboarding.js -->
+        </main>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="particle_canvas.js"></script>
+    <script src="onboarding.js"></script>
+</body>
+</html>
